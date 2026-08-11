@@ -23,13 +23,14 @@ async def get_current_user(
 
     try:
         payload = decode_access_token(token)
+        print(payload)
         user_id = payload.get('sub')
         if user_id is None:
             raise credentials_exception
     except:
         raise credentials_exception
 
-    result = db.exec(select(User).where(User.id == int(user_id)))
+    result = db.exec(select(User).where(User.id == user_id))
     user = result.first()
     if user is None:
         raise credentials_exception

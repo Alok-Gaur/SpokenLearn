@@ -6,6 +6,7 @@ from sqlmodel import Session
 from schemas.auth import TokenResponse, UserCredential
 from typing import Annotated
 from pydantic import EmailStr
+from core.auth import CurrentUser
 router = APIRouter()
 
 def get_auth_utils(db:Session = Depends(get_db)) -> AuthUtils:
@@ -19,5 +20,9 @@ async def register(user: UserCredential, auth_service: Annotated[AuthUtils, Depe
 @router.post("/login", response_model=TokenResponse)
 async def login(form_data:Annotated[OAuth2PasswordRequestForm, Depends()], auth_service: Annotated[AuthUtils, Depends(get_auth_utils)]):
     """ Login User."""
-    user = UserCredential(**form_data.__dict__)
+    user = UserCredential(email=form_data.username, password=form_data.password)#**form_data.__dict__)
     return await auth_service.login(user)
+
+@router.get("/test")
+async def test(user:CurrentUser): 
+    return {"message": "everything running normally."}
