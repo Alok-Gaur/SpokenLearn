@@ -47,5 +47,5 @@ async def get_current_active_user(current_user: Annotated[User, Depends(get_curr
 
 
 # Validate the token for each api
-CurrentUser = Annotated[User, Depends(get_current_active_user),]
+CurrentUser = Annotated[User, Depends(get_current_active_user)]
 

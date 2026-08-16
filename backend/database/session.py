@@ -1,6 +1,7 @@
 from sqlmodel import Session, create_engine
 from config import get_config
 
+
 config = get_config()
 
 
