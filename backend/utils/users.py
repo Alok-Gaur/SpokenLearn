@@ -1,6 +1,6 @@
-from schemas.users import UserProfileSchema, UserLanguagesSchema
+from schemas.users import UserProfileSchema, UserLanguagesSchema, UserPreferenceSchema
 from sqlmodel import Session, select
-from database.models import UserProfile, UserLanguages
+from database.models import UserProfile, UserLanguages, ChatPreferences
 from fastapi import HTTPException, status
 from uuid import UUID
 from typing import List, Sequence
@@ -240,6 +240,76 @@ class LanguageUtils:
         self.db.commit()
         return True
     
+    async def update_language(self, user_id:UUID, data:UserLanguagesSchema):
+        """ Update the language already set by the user"""
+
+        result = await self.get_language_obj(user_id, data.language)
+        if not result:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="No content available"
+            )
+
+        dict_data = data.model_dump(exclude_unset=True)
+        for col, val in dict_data.items():
+            setattr(result, col, val)
+
+        self.db.add(result)
+        self.db.commit()
+        self.db.refresh(result)
+        return result
+
+
+class PreferenceUtils:
+    def __init__(self, db:Session):
+        self.db = db
+    
+    async def add_preference(self, user_id:UUID, data:UserPreferenceSchema):
+        dict_data = data.model_dump()
+        query = select(ChatPreferences).where(
+            ChatPreferences.user_id == user_id
+        )
+        exists = self.db.exec(query).first()
+        if exists:
+            raise HTTPException(
+                status_code=status.HTTP_208_ALREADY_REPORTED,
+                detail="Preference is already exists"
+            )  
+        
+        result = ChatPreferences(**dict_data, user_id=user_id)
+        self.db.add(result)
+        self.db.commit()
+        return {'status': 'successfully inserted'}
+
+    async def get_preference(self, user_id:UUID) -> ChatPreferences:
+        query = select(ChatPreferences).where(
+            ChatPreferences.user_id == user_id
+        )
+        result = self.db.exec(query).first()
+        if not result:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Preference doesn't exist"
+            )
+        return result
+
+    async def update_preference(self, user_id:UUID, data: UserPreferenceSchema)-> ChatPreferences:
+        query = select(ChatPreferences).where(
+            ChatPreferences.user_id == user_id
+        )
+        preference = self.db.exec(query).first()
+        if not preference:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Preference doesn't exist"
+            )
+        dict_data = data.model_dump(exclude_unset=True)
+        for col, val in dict_data.items():
+            setattr(preference, col, val)
+        self.db.add(preference)
+        self.db.commit()
+        self.db.refresh(preference)
+        return preference
         
 
 

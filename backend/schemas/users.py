@@ -24,17 +24,21 @@ class UserProfileSchema(BaseModel):
     profession: Optional[str] = None
 
 
-class UserLanguagesSchema(BaseModel):
+class UpdateUserLanguageSchema(BaseModel):
     language: str
     current_level: FluencyLevelEuropeSchema = FluencyLevelEuropeSchema.a1
     target_level: FluencyLevelEuropeSchema = FluencyLevelEuropeSchema.b2
     learning_goal: List[str]
     conversation_difficulty: DifficultyLevel = DifficultyLevel.comfortable
+
+
+class UserLanguagesSchema(UpdateUserLanguageSchema):
     is_current: bool = False
 
 
 
-class UserDetailsSchema(BaseModel):
+
+class UserPreferenceSchema(BaseModel):
     daily_goal_minutes: int = 30
     preferred_topics: List[str]|None
     avoid_topics: List[str]

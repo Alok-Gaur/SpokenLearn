@@ -24,7 +24,7 @@ class User(SQLModel, table=True):
     # Relationships
     profile: 'UserProfile' = Relationship(back_populates='user', sa_relationship_kwargs={'uselist': False})
     languages: List['UserLanguages'] = Relationship(back_populates='user')
-    details: 'UserDetails' = Relationship(back_populates='user')
+    details: 'ChatPreferences' = Relationship(back_populates='user')
     # preferences: 'UserPreferences' = Relationship(back_populates='user', sa_relationship_kwargs={'uselist':False})
 
 
@@ -44,12 +44,12 @@ class UserProfile(SQLModel, table=True):
     user: User = Relationship(back_populates='profile')
 
 
-class UserDetails(SQLModel, table=True):
-    id: UUID = Field(default_factory=uuid4, primary_key=True)
-    user_id: UUID = Field(foreign_key='user.id', index=True, ondelete='CASCADE')
+class ChatPreferences(SQLModel, table=True):
+    id: UUID = Field(default_factory=uuid4)
+    user_id: UUID = Field(foreign_key='user.id', index=True, ondelete='CASCADE', primary_key=True)
     daily_goal_minutes: int = Field(default=15, ge=10, le=300)
-    preferred_topics: List[str] = Field(default=[], sa_column=Column(JSON))
-    avoid_topics: List[str] = Field(default=[], sa_column=Column(JSON))
+    preferred_topics: List[str] = Field(default_factory=list, sa_column=Column(JSON))
+    avoid_topics: List[str] = Field(default_factory=list, sa_column=Column(JSON))
     preferred_tone: str = Field(default='warm')
 
     # Relationships

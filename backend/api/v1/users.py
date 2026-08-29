@@ -2,10 +2,10 @@ from fastapi import APIRouter, Depends
 from sqlmodel import Session
 from database.session import get_db
 from core.auth import CurrentUser
-from schemas.users import UserProfileSchema, UserLanguagesSchema
+from schemas.users import UserProfileSchema, UserLanguagesSchema, UserPreferenceSchema
 from database.models import User
 from typing import Annotated,Sequence
-from utils.users import UserUtils, LanguageUtils
+from utils.users import UserUtils, LanguageUtils, PreferenceUtils
 
 
 router = APIRouter()
@@ -15,6 +15,9 @@ def get_user_utils(db:Session = Depends(get_db)) -> UserUtils:
 
 def get_language_utils(db:Session = Depends(get_db)) -> LanguageUtils:
     return LanguageUtils(db)
+
+def get_preference_utils(db: Session = Depends(get_db)) -> PreferenceUtils:
+    return PreferenceUtils(db)
 
 
 # User profile API's
@@ -53,4 +56,16 @@ async def delete_language(language:str, user:CurrentUser, language_service:Annot
     return await language_service.delete_language(user.id, language)
 
 
-    
+
+# User Chat Preferences API's
+@router.get("/preference")
+async def get_preference(user: CurrentUser, preference_service: Annotated[PreferenceUtils, Depends(get_preference_utils)]):
+    return await preference_service.get_preference(user_id=user.id)
+
+@router.post("/preference")
+async def create_preference(request: UserPreferenceSchema, user: CurrentUser, preference_service: Annotated[PreferenceUtils, Depends(get_preference_utils)]):
+    return await preference_service.add_preference(user.id, request)
+
+@router.put("/preference")
+async def update_preference(request: UserPreferenceSchema, user: CurrentUser, preference_service: Annotated[PreferenceUtils, Depends(get_preference_utils)]):
+    return await preference_service.update_preference(user.id, request)

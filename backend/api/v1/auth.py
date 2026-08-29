@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from database.session import get_db
 from utils.auth import AuthUtils
@@ -20,8 +20,14 @@ async def register(user: UserCredential, auth_service: Annotated[AuthUtils, Depe
 @router.post("/login", response_model=TokenResponse)
 async def login(form_data:Annotated[OAuth2PasswordRequestForm, Depends()], auth_service: Annotated[AuthUtils, Depends(get_auth_utils)]):
     """ Login User."""
-    user = UserCredential(email=form_data.username, password=form_data.password)#**form_data.__dict__)
-    return await auth_service.login(user)
+    try:
+        user = UserCredential(email=form_data.username, password=form_data.password)#**form_data.__dict__)
+        return await auth_service.login(user)
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Provided Email or Password is in incorrect format"
+        )
 
 @router.get("/test")
 async def test(user:CurrentUser): 
